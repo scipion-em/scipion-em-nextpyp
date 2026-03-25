@@ -1,0 +1,1 @@
+from .wizard_hello_world import MyPluginPrefixHelloWorldWizard
