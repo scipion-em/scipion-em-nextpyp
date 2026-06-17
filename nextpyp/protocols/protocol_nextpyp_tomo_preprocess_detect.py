@@ -308,10 +308,6 @@ class ProtNextPypTomoPreprocessDetect(EMProtocol):
         recFilesByName = self._getFilesByBaseName(mrcPath, "*.rec")
         xfFilesByName = self._getFilesByBaseName(aliPath, "*.xf")
         pklFilesByName = self._getFilesByBaseName(pklPath, "*.pkl")
-        xfTransformsByName = {
-            baseName: self._readXfTransforms(xfFile)
-            for baseName, xfFile in xfFilesByName.items()
-        }
 
         outputTiltSeries = self._createTomoSet(
             SetOfTiltSeries, "nextpyp_tiltseries.sqlite"
@@ -332,7 +328,15 @@ class ProtNextPypTomoPreprocessDetect(EMProtocol):
                 continue
 
             tsId = self._getTsId(ts, baseName)
-            transforms = xfTransformsByName.get(baseName, [])
+
+            xfFile = xfFilesByName.get(baseName)
+            transforms = (
+                self._readXfTransforms(
+                    xfFile,
+                    shiftScale=float(self.tomoRecBinning.get())
+                )
+                if xfFile else []
+            )
 
             tsOut = outputTiltSeries.ITEM_TYPE()
             tsOut.copyInfo(ts)
@@ -740,32 +744,32 @@ class ProtNextPypTomoPreprocessDetect(EMProtocol):
 
         return None
 
-    def _readXfTransforms(self, xfFile):
+    def _readXfTransforms(self, xfFile, shiftScale=1.0):
         transforms = []
 
         if not os.path.isfile(xfFile):
             return transforms
 
-        with open(xfFile) as f:
-            for line in f:
-                values = line.split()
+        if shiftScale <= 0:
+            shiftScale = 1.0
 
-                if len(values) < 6:
-                    continue
+        xfMatrix = np.loadtxt(xfFile, dtype=float, comments="#")
+        xfMatrix = np.atleast_2d(xfMatrix)
 
-                a11, a12, a21, a22, dx, dy = [float(v) for v in values[:6]]
+        for row in xfMatrix:
+            matrix = np.eye(3)
 
-                matrix = np.eye(4)
-                matrix[0, 0] = a11
-                matrix[0, 1] = a12
-                matrix[1, 0] = a21
-                matrix[1, 1] = a22
-                matrix[3, 0] = dx
-                matrix[3, 1] = dy
+            matrix[0, 0] = row[0]
+            matrix[1, 0] = row[2]
+            matrix[0, 1] = row[1]
+            matrix[1, 1] = row[3]
 
-                transform = Transform()
-                transform.setMatrix(matrix)
-                transforms.append(transform)
+            matrix[0, 2] = row[4] / shiftScale
+            matrix[1, 2] = row[5] / shiftScale
+
+            transform = Transform()
+            transform.setMatrix(matrix)
+            transforms.append(transform)
 
         return transforms
 
