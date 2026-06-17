@@ -25,35 +25,71 @@
 # **************************************************************************
 
 import os
+import shutil
+
 import pyworkflow.utils as pwutils
 import pwem
 
 from nextpyp.constants import *
 
+
 __version__ = "1.0.0"
-_logo = "icon.png"
-_references = ['nextPYP2023']
+_logo = "nextpyp_logo.png"
+_references = ["nextPYP2023"]
 
 
 class Plugin(pwem.Plugin):
     _homeVar = NEXTPYP_HOME
     _pathVars = [NEXTPYP_HOME]
-    _url = "https://github.com/scipion-em/scipion-em-nextPYP"
+    _url = "https://github.com/scipion-em/scipion-em-nextpyp"
 
     @classmethod
     def _defineVariables(cls):
-        pass
+        cls._defineEmVar(NEXTPYP_HOME, "nextPYP_0.7.3")
+        cls._defineVar(NEXTPYP_CONFIG, "")
+
+    @classmethod
+    def getNextPypHome(cls):
+        return cls.getHome()
+
+    @classmethod
+    def getNextPypConfig(cls):
+        configPath = cls.getVar(NEXTPYP_CONFIG)
+
+        if not configPath:
+            configPath = os.path.join(cls.getNextPypHome(), "config.toml")
+
+        return configPath
+
+    @classmethod
+    def getProgram(cls, program=PYP):
+        return os.path.join(cls.getNextPypHome(), program)
 
     @classmethod
     def getEnviron(cls):
-        """ Setup the environment variables needed to launch my program. """
         environ = pwutils.Environ(os.environ)
+
+        nextPypHome = cls.getNextPypHome()
+        nextPypConfig = cls.getNextPypConfig()
+
+        environ.update(
+            {
+                "PYP_CONFIG": nextPypConfig,
+                "NEXTPYP_HOME": nextPypHome,
+                "PATH": nextPypHome,
+            },
+            position=pwutils.Environ.BEGIN,
+        )
+
         return environ
 
     @classmethod
     def getDependencies(cls):
-        """ Return a list of dependencies. """
         neededProgs = []
+
+        pypProgram = cls.getProgram("pyp")
+        if not os.path.exists(pypProgram) and shutil.which("pyp") is None:
+            neededProgs.append("pyp")
 
         return neededProgs
 

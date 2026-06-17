@@ -12,7 +12,7 @@ authors = [
 description = "Plugin to use nextPYP programs within the Scipion framework"
 readme = "README.rst"
 requires-python = ">=3.8"
-keywords = ["scipion", "electron-microscopy", "cryo-em", "structural-biology", "image-processing", "scipion-3.0", "cryoSPARC"]
+keywords = ["scipion", "electron-microscopy", "cryo-em", "structural-biology", "image-processing", "scipion-3.0", "nextPYP"]
 license = {text = "GNU General Public License v3 (GPLv3)"}
 
 [project.urls]
@@ -21,7 +21,7 @@ Repository = "https://github.com/scipion-em/scipion-em-nextpyp"
 Issues = "https://github.com/scipion-em/scipion-em-nextpyp/issues"
 
 [tool.setuptools.package-data]
-"nextpyp" = ["protocols.conf", "icon.png"]
+"nextpyp" = ["protocols.conf", "nextpyp_logo.png"]
 
 [project.entry-points."pyworkflow.plugin"]
 nextpyp = "nextpyp"

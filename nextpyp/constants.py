@@ -25,5 +25,8 @@
 # *
 # **************************************************************************
 
-NEXTPYP_BINARY = "NEXTPYP_BINARY"
 NEXTPYP_HOME = "NEXTPYP_HOME"
+NEXTPYP_CONFIG = 'NEXTPYP_CONFIG'
+
+# PROGRAMS
+PYP = 'pyp'
